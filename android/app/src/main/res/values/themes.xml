@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Thème clair : la page web suit le thème du téléphone (clair/sombre) via prefers-color-scheme. -->
+    <style name="Theme.Herboristitie" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/ink</item>
+        <item name="android:colorAccent">@color/saffron</item>
+        <item name="android:statusBarColor">@color/ink</item>
+        <item name="android:navigationBarColor">@color/ink</item>
+        <item name="android:windowBackground">@color/paper</item>
+    </style>
+</resources>

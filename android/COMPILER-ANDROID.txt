@@ -1,0 +1,70 @@
+HERBORISTITIE POUR ANDROID — compiler et installer l'APK
+=========================================================
+
+L'application Android est autonome : toutes les données sont dans l'APK,
+elle fonctionne sans Wi-Fi ni serveur, ne demande aucune permission et
+n'enregistre rien. Android 8 ou plus récent.
+
+Deux façons d'obtenir l'APK. La première ne demande rien d'installer.
+
+
+MÉTHODE 1 — En ligne avec GitHub (gratuit, 10 minutes, sans rien installer)
+--------------------------------------------------------------------------
+1. Créez un compte sur github.com si besoin.
+2. Créez un nouveau dépôt « herboristitie », de préférence privé.
+3. « Add file » > « Upload files » : glissez TOUT le contenu du dossier
+   « source » (main.go, go.mod, static, android, .github…).
+   Le dossier .github est caché sur Mac et Windows : affichez les fichiers
+   cachés (Mac : Cmd+Maj+point ; Windows : Affichage > Éléments masqués).
+   N'envoyez PAS le dossier « cle-signature-android » (il est à part,
+   hors de « source ») : c'est votre clé privée.
+   Astuce si le dossier .github ne part pas : onglet « Actions » >
+   « set up a workflow yourself », collez le contenu du fichier
+   .github/workflows/android.yml, puis « Commit changes ».
+4. Onglet « Actions » > « APK Android » > « Run workflow ».
+5. Après 3 à 5 minutes, ouvrez l'exécution terminée (coche verte) et
+   téléchargez l'artefact « Herboristitie-APK » (un zip contenant l'APK).
+
+Note : sans la clé, GitHub signe l'APK avec une clé temporaire. Pour
+installer une nouvelle version, désinstallez d'abord l'ancienne ; vous ne
+perdez rien puisque l'application ne stocke aucune donnée.
+
+
+MÉTHODE 2 — Sur votre ordinateur avec Android Studio
+----------------------------------------------------
+1. Installez Android Studio (gratuit) : developer.android.com/studio
+2. « Open » > choisissez le dossier source/android
+   (gardez l'arborescence du zip : « static » à côté d'« android », et
+   « cle-signature-android » à côté de « source »).
+3. Laissez la synchronisation se terminer (première fois : quelques minutes).
+4. Menu « Build » > « Generate App Bundles or APKs » > « Build APK(s) ».
+5. L'APK se trouve dans android/app/build/outputs/apk/release/
+   (lien « locate » dans la notification).
+
+Cette méthode utilise votre clé de signature (dossier cle-signature-android) :
+les mises à jour s'installent alors par-dessus l'ancienne version.
+CONSERVEZ ce dossier et ne le publiez jamais : sans lui, impossible de
+publier une mise à jour compatible.
+
+
+INSTALLER L'APK SUR LE TÉLÉPHONE
+--------------------------------
+1. Copiez l'APK sur le téléphone (câble USB, e-mail, Google Drive, Bluetooth…).
+2. Ouvrez-le depuis l'application « Fichiers ».
+3. Android demande d'autoriser l'installation d'applications de cette
+   source : acceptez pour cette fois.
+4. Si Play Protect affiche « Application inconnue », choisissez
+   « Plus de détails » > « Installer quand même ».
+
+Particularités de l'application :
+- le bouton « retour » ferme la fiche ouverte, puis revient à la consultation ;
+- « Imprimer la consultation » ouvre l'impression Android (imprimante ou PDF) ;
+- le thème clair ou sombre suit celui du téléphone ;
+- la consultation s'efface quand on ferme l'application.
+
+
+METTRE À JOUR LES DONNÉES
+-------------------------
+Modifiez source/static/data.js puis recompilez (méthode 1 ou 2) : l'APK
+reprend automatiquement les fichiers du dossier static. Pensez à augmenter
+versionCode (et versionName) dans android/app/build.gradle.kts.

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Feuille d'herbier, dessinée dans la zone sûre (66 dp centrés) de l'icône adaptative de 108 dp. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:translateX="22" android:translateY="22">
+        <path
+            android:fillColor="#3D6B4A"
+            android:pathData="M14,52C14,28 29,13 52,12c0,25 -15,40 -38,40z" />
+        <path
+            android:strokeColor="#D9961A"
+            android:strokeWidth="2.6"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M14,52C14,28 29,13 52,12c0,25 -15,40 -38,40zM14,52L39,27M22,44L32,44M27,37L28,29M33,32L42,32" />
+    </group>
+</vector>

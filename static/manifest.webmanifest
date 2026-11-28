@@ -1,0 +1,11 @@
+{
+  "name": "Herboristitie",
+  "short_name": "Herboristitie",
+  "description": "Plantes, champignons et posologies selon vos symptômes",
+  "lang": "fr",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#EDF0E6",
+  "theme_color": "#1E3328",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

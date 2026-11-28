@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ink">#FF1E3328</color>
+    <color name="paper">#FFEDF0E6</color>
+    <color name="paper_dark">#FF111A15</color>
+    <color name="leaf">#FF3D6B4A</color>
+    <color name="saffron">#FFD9961A</color>
+</resources>
