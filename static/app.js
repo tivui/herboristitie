@@ -38,9 +38,13 @@ function renderSearch() {
   const words = q.split(/\s+/);
   const catLabel = Object.fromEntries(H.categories.map(c => [c.id, c.label]));
   const hits = H.symptoms.filter(s => { const hay = norm(s.label + " " + s.kw + " " + catLabel[s.cat]); return words.every(w => hay.includes(w)); });
+  const plantHits = H.plants.filter(p => { const hay = norm(p.nom + " " + p.latin); return words.every(w => hay.includes(w)); });
   box.hidden = false; $("#sym-cats").hidden = true;
-  box.innerHTML = hits.length ? hits.map(chip).join("")
-    : `<p class="hint">Aucun symptôme ne correspond à « ${esc($("#sym-search").value)} ». Essayez un mot plus simple (fatigue, sommeil, digestion…).</p>`;
+  let html = hits.map(chip).join("");
+  if (plantHits.length)
+    html += `<p class="hint search-plants">Dans l'herbier :</p>` + plantHits.map(p =>
+      `<button type="button" class="chip plant-chip" data-fiche="${p.id}">${esc(p.nom)}</button>`).join("");
+  box.innerHTML = html || `<p class="hint">Rien ne correspond à « ${esc($("#sym-search").value)} ». Essayez un mot plus simple (fatigue, sommeil, digestion…) ou un nom de plante.</p>`;
 }
 
 function renderFlags() {
@@ -54,9 +58,20 @@ function updateProfileCount() {
 }
 
 /* ---------- Calcul ---------- */
+// Certains symptômes impliquent une précaution, même si la case n'est pas cochée.
+const IMPLIED = { tension: "cardio" };
+function activeFlags() {
+  const f = new Set(state.flags);
+  state.selected.forEach(s => { if (IMPLIED[s]) f.add(IMPLIED[s]); });
+  return f;
+}
 function statusOf(p) {
-  const no = p.contre.filter(f => state.flags.has(f));
-  const care = p.prudence.filter(f => state.flags.has(f));
+  // précaution implicite (ex. tension → hypertension) : écarte les contre-indiquées et signale les autres,
+  // sauf les plantes dont c'est justement l'indication (olivier pour la tension)
+  const flags = activeFlags();
+  const no = p.contre.filter(f => flags.has(f));
+  const care = p.prudence.filter(f => state.flags.has(f) ||
+    (flags.has(f) && !Object.keys(IMPLIED).some(sym => IMPLIED[sym] === f && state.selected.has(sym) && p.sym[sym])));
   return { no, care };
 }
 function preferredPoso(p) {
@@ -86,7 +101,8 @@ function buildPrep(ranked, sel) {
   // millepertuis, griffonia… : jamais proposés d'office (interactions), seulement listés avec leurs mises en garde
   const auto = ranked.filter(r => r.p.auto !== false);
   const best = Object.fromEntries(sel.map(s => [s, 0]));
-  const caps = { serotonine: 1, stimulant: 1, sedatif: 2, fluidifiant: state.flags.has("anticoag") ? 0 : 1, hypoglycemiant: state.flags.has("diabete") ? 0 : 2 };
+  const fl = activeFlags();
+  const caps = { serotonine: 1, stimulant: 1, sedatif: 2, fluidifiant: fl.has("anticoag") ? 0 : 1, hypoglycemiant: fl.has("diabete") ? 0 : 2 };
   const used = {}; const chosen = [];
   const pick = (pool, onlyUncovered) => {
     while (chosen.length < MAX_PREP) {
@@ -163,6 +179,9 @@ function renderResults() {
     html += `<div class="banner alert"><strong>Grossesse ou allaitement</strong>Très peu de plantes ont été évaluées dans cette situation. Ne prenez aucun complément sans l'accord de votre médecin, de votre sage-femme ou de votre pharmacien.</div>`;
   if (state.flags.has("enfant"))
     html += `<div class="banner alert"><strong>Moins de 18 ans</strong>Les posologies affichées sont celles de l'adulte. Pour un enfant ou un adolescent, demandez toujours conseil à un médecin ou un pharmacien.</div>`;
+
+  if (state.selected.has("tension") && !state.flags.has("cardio"))
+    html += `<div class="banner warn"><strong>Tension artérielle</strong>Les plantes déconseillées en cas d'hypertension (stimulants, réglisse…) ont été écartées automatiquement.</div>`;
 
   // Signes d'alerte
   const alerts = sel.map(id => symById[id]).filter(s => s.alert);
@@ -243,13 +262,13 @@ function openFiche(id) {
 const herbState = { q: "", type: "" };
 function renderHerbier() {
   const types = [...new Set(H.plants.map(p => p.type))];
-  $("#herb-type").innerHTML = [["", "Tout"], ...types.map(t => [t, t + "s"])].map(([v, l]) =>
+  $("#herb-type").innerHTML = [["", "Tout"], ...types.map(t => [t, (H.typesPluriel && H.typesPluriel[t]) || t])].map(([v, l]) =>
     `<button type="button" data-type="${esc(v)}" aria-pressed="${herbState.type === v}">${esc(l)}</button>`).join("");
   const q = norm(herbState.q);
   const list = H.plants.filter(p => (!herbState.type || p.type === herbState.type) &&
       (!q || norm([p.nom, p.latin, p.cibles.join(" "), p.resume, Object.keys(p.sym).map(s => symById[s].label).join(" ")].join(" ")).includes(q)))
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
-  $("#herbier-count").textContent = `${list.length} sur ${H.plants.length} plantes, champignons et substances naturelles`;
+  $("#herbier-count").textContent = `${list.length} sur ${H.plants.length} plantes, champignons, algues et substances naturelles`;
   $("#herb-list").innerHTML = list.length ? list.map(p => labelCard({ p, ...statusOf(p) }, "herbier")).join("")
     : `<p class="hint">Aucune plante ne correspond à cette recherche.</p>`;
 }
@@ -334,4 +353,10 @@ window.herboBack = function () {
 renderCats();
 const first = document.querySelector(".cat"); if (first) first.open = true;
 renderFlags(); updateProfileCount(); renderResults(); initMobileAccess();
+
+// Web-app publiée en https (GitHub Pages…) : copie locale pour fonctionner hors ligne.
+// Jamais sur l'exécutable PC (http) ni dans l'APK (file:), qui n'en ont pas besoin.
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
 })();
