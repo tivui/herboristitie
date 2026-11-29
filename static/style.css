@@ -26,8 +26,15 @@
   --step--1: .875rem; --step-0: 1rem; --step-1: 1.25rem; --step-2: 1.563rem; --step-3: 1.953rem;
   color-scheme: light;
 }
+:root[data-theme="dark"] {
+  --paper: #111A15; --sheet: #18231D; --ink: #E3EADF; --ink-2: #A9B9AD;
+  --leaf: #8FC09A; --leaf-soft: #23362A; --lichen: #2F4337;
+  --saffron: #E8AE3C; --saffron-soft: #3A2E14;
+  --plum: #E7A3C2; --plum-soft: #3A1E2B; --amber: #EBC071; --amber-soft: #352A12;
+  color-scheme: dark;
+}
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --paper: #111A15; --sheet: #18231D; --ink: #E3EADF; --ink-2: #A9B9AD;
     --leaf: #8FC09A; --leaf-soft: #23362A; --lichen: #2F4337;
     --saffron: #E8AE3C; --saffron-soft: #3A2E14;
@@ -35,6 +42,7 @@
     color-scheme: dark;
   }
 }
+:root[data-theme="light"] { color-scheme: light; }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -70,6 +78,9 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.2; marg
 .tab[aria-current="page"] { color: var(--ink); border-bottom-color: var(--saffron); border-radius: 0; }
 .ghost { background: none; border: 1px solid var(--lichen); border-radius: var(--r-sm); padding: .45rem .8rem; cursor: pointer; }
 .ghost:hover { border-color: var(--ink-2); }
+.theme-btn { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.4rem; font-weight: 700; color: var(--ink); }
+.theme-btn .ico { width: 1.15rem; height: 1.15rem; display: none; }
+.theme-btn[data-mode="auto"] .ico-auto, .theme-btn[data-mode="light"] .ico-light, .theme-btn[data-mode="dark"] .ico-dark { display: block; }
 .primary {
   background: var(--ink); color: var(--paper); border: 0; border-radius: var(--r-sm);
   padding: .6rem 1rem; font-weight: 700; cursor: pointer;
@@ -253,6 +264,8 @@ main { flex: 1; width: 100%; max-width: 1360px; margin: 0 auto; padding: clamp(1
   .top { gap: .6rem 1rem; padding-top: .6rem; padding-bottom: .6rem; position: static; }
   .brand-sub { display: none; }
   #btn-mobile { display: none; }
+  .theme-btn .theme-name { display: none; }
+  .theme-btn { padding: .45rem .6rem; margin-left: auto; }
   .consult { grid-template-columns: 1fr; }
   .picker { position: static; max-height: none; overflow: visible; padding-right: 0; }
   .prep-row { grid-template-columns: 1fr; }

@@ -13,6 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Aller au contenu</a>
@@ -29,6 +30,12 @@
     <button class="tab" data-view="consult" aria-current="page">Consultation</button>
     <button class="tab" data-view="herbier">Herbier</button>
   </nav>
+  <button class="ghost theme-btn" id="btn-theme" type="button" data-mode="auto" aria-label="Thème : suit le système. Toucher pour changer.">
+    <svg class="ico ico-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
+    <svg class="ico ico-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <svg class="ico ico-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></svg>
+    <span class="theme-name">Auto</span>
+  </button>
   <button class="ghost" id="btn-mobile" hidden>Ouvrir sur mobile</button>
 </header>
 
@@ -83,7 +90,7 @@
 </div>
 
 <footer class="foot">
-  <p><strong>Information, pas diagnostic.</strong> Herboristitie donne des repères sur l'usage des plantes ; il ne remplace ni un médecin ni un pharmacien. Les posologies concernent l'adulte : suivez toujours la notice du produit acheté et demandez conseil si vous prenez un traitement. Urgence : 15 ou 112. Aucune donnée n'est enregistrée : fermer la page efface la consultation.</p>
+  <p><strong>Information, pas diagnostic.</strong> Herboristitie donne des repères sur l'usage des plantes ; il ne remplace ni un médecin ni un pharmacien. Les posologies concernent l'adulte : suivez toujours la notice du produit acheté et demandez conseil si vous prenez un traitement. Urgence : 15 ou 112. Aucune donnée de santé n'est enregistrée : fermer la page efface la consultation (seul le choix du thème clair ou sombre est mémorisé sur l'appareil).</p>
 </footer>
 
 <dialog id="sheet" class="sheet" aria-labelledby="sheet-title">

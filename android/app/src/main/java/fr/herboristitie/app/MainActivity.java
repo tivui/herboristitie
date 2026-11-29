@@ -19,7 +19,7 @@ import android.widget.FrameLayout;
 /**
  * Herboristitie pour Android : l'interface web est embarquée dans l'APK (assets/www)
  * et s'affiche dans une WebView. Aucune connexion réseau, aucune permission,
- * aucune donnée enregistrée : la consultation disparaît à la fermeture.
+ * aucune donnée de consultation enregistrée (seul le choix du thème est mémorisé).
  */
 public class MainActivity extends Activity {
 
@@ -38,7 +38,7 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
-        s.setDomStorageEnabled(false);          // pas de stockage : aucune persistance
+        s.setDomStorageEnabled(true);           // sert uniquement à mémoriser le thème clair/sombre
         s.setDatabaseEnabled(false);
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
         s.setAllowFileAccess(false);            // file:///android_asset reste accessible
