@@ -171,6 +171,7 @@ function renderResults() {
     return;
   }
   const { ranked, excluded, prep } = compute();
+  lastConsult = { sel, prep };
   let html = `<div class="res-head"><h2>Votre consultation</h2><button class="ghost" id="btn-reset">Nouvelle consultation</button></div>
     <div class="selected">${sel.map(id => chip(symById[id]).replace('class="chip"', 'class="chip" title="Retirer"')).join("")}</div>`;
 
@@ -207,7 +208,7 @@ function renderResults() {
         ${prep.uncovered.length ? `<div class="banner warn"><strong>Non couvert par l'association</strong>${esc(prep.uncovered.map(s => symById[s].label).join(" ; "))} : aucune plante de l'herbier ne convient à votre profil et à la forme choisie. Parlez-en à un pharmacien.</div>` : ""}
         ${prep.risks.map(m => `<div class="banner warn"><strong>Association</strong>${esc(m)}</div>`).join("")}
       </div>
-      <div class="prep-actions"><button class="primary" id="btn-print">Imprimer la consultation</button></div>
+      <div class="prep-actions">${actionButtons()}</div>
     </section>`;
   } else {
     html += `<div class="banner warn"><strong>Aucune plante compatible</strong>Avec votre profil${state.forme ? " et la forme choisie" : ""}, aucune plante de l'herbier ne convient sans risque pour ces symptômes. Parlez-en à un pharmacien ou à votre médecin.</div>`;
@@ -227,6 +228,76 @@ function renderResults() {
       <ul>${excluded.map(r => `<li><button class="link" data-fiche="${r.p.id}">${esc(r.p.nom)}</button> : contre-indiquée en cas de ${esc(flagNames(r.no))}</li>`).join("")}</ul></details>`;
   }
   box.innerHTML = html;
+}
+
+/* ---------- Partager, copier, imprimer ---------- */
+let lastConsult = null;
+const IS_ANDROID_APP = !!window.HerboAndroid;
+const IS_STANDALONE = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+const IS_TOUCH = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+const CAN_SHARE = !IS_ANDROID_APP && typeof navigator.share === "function";
+
+function actionButtons() {
+  const b = [];
+  if (CAN_SHARE) b.push(`<button class="primary" id="btn-share">Partager ou enregistrer</button>`);
+  // l'impression par bouton ne fonctionne pas dans un site installé sur l'écran d'accueil d'un téléphone
+  const canPrint = IS_ANDROID_APP || !(IS_STANDALONE && IS_TOUCH);
+  if (canPrint) b.push(`<button class="${b.length ? "ghost" : "primary"}" id="btn-print">Imprimer</button>`);
+  b.push(`<button class="ghost" id="btn-copy">Copier le texte</button>`);
+  return b.join("");
+}
+
+function consultationTexte() {
+  if (!lastConsult) return "";
+  const { sel, prep } = lastConsult;
+  const L = [];
+  L.push("HERBORISTITIE — consultation du " + new Date().toLocaleDateString("fr-FR"));
+  L.push("");
+  L.push("Symptômes : " + sel.map(id => symById[id].label).join(" ; "));
+  const alerts = sel.map(id => symById[id]).filter(x => x.alert);
+  if (alerts.length) { L.push(""); L.push("QUAND CONSULTER"); alerts.forEach(a => L.push("- " + a.label + " : " + a.alert)); }
+  if (prep.chosen.length) {
+    L.push(""); L.push("ASSOCIATION PROPOSÉE");
+    prep.chosen.forEach(r => {
+      const p = r.p, ps = preferredPoso(p);
+      L.push("");
+      L.push("• " + p.nom + " (" + p.latin + ") — pour : " + r.hits.map(x => symById[x].label.split(",")[0]).join(", "));
+      L.push("  " + H.formes[ps[0]].label + " : " + ps[1] + (ps[2] ? " (" + ps[2] + ")" : ""));
+      L.push("  Durée : " + p.duree);
+      L.push("  Précautions : " + p.precautions);
+      if (r.care.length) L.push("  Avis conseillé : " + flagNames(r.care));
+    });
+    prep.risks.forEach(m => { L.push(""); L.push("Attention : " + m); });
+    if (prep.uncovered.length) { L.push(""); L.push("Non couvert : " + prep.uncovered.map(x => symById[x].label).join(" ; ")); }
+  }
+  L.push(""); L.push("Information, pas diagnostic : demandez conseil à un médecin ou un pharmacien, surtout si vous prenez un traitement. Urgence : 15 ou 112.");
+  return L.join("\n");
+}
+
+function toast(msg) {
+  const t = $("#toast"); if (!t) return;
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => { t.hidden = true; }, 2600);
+}
+
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; }
+  } catch (e) { /* on tente la méthode de secours */ }
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  let ok = false; try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+  ta.remove(); return ok;
+}
+
+async function shareConsult() {
+  const text = consultationTexte();
+  try { await navigator.share({ title: "Herboristitie — consultation", text }); }
+  catch (e) {
+    if (e && e.name === "AbortError") return;           // l'utilisateur a fermé le menu
+    if (await copyText(text)) toast("Partage indisponible : texte copié, collez-le où vous voulez.");
+  }
 }
 
 /* ---------- Fiche détaillée ---------- */
@@ -403,6 +474,8 @@ document.addEventListener("click", (e) => {
     renderFlags(); updateProfileCount(); renderSearch(); renderCats(); renderResults(); window.scrollTo({ top: 0 }); return;
   }
   if (t.id === "btn-print") return (window.HerboAndroid ? window.HerboAndroid.print() : window.print());
+  if (t.id === "btn-share") return shareConsult();
+  if (t.id === "btn-copy") return copyText(consultationTexte()).then(ok => toast(ok ? "Consultation copiée : collez-la dans une note, un e-mail ou un message." : "Copie impossible sur cet appareil."));
   if (t.id === "mobilebar-btn") return $("#results").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 });
 
