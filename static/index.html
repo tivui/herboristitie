@@ -29,6 +29,7 @@
   <nav class="tabs" aria-label="Sections">
     <button class="tab" data-view="consult" aria-current="page">Consultation</button>
     <button class="tab" data-view="herbier">Herbier</button>
+    <button class="tab" data-view="jardin">Jardin</button>
   </nav>
   <button class="ghost theme-btn" id="btn-theme" type="button" data-mode="auto" aria-label="Thème : suit le système. Toucher pour changer.">
     <svg class="ico ico-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
@@ -82,6 +83,23 @@
     </div>
     <div class="labels" id="herb-list"></div>
   </section>
+
+  <!-- JARDIN -->
+  <section id="view-jardin" class="jardin" hidden>
+    <div class="jardin-head">
+      <h1 class="picker-title">Le jardin d'herboristerie</h1>
+      <p class="hint" id="jardin-climat"></p>
+    </div>
+    <div class="months" id="jardin-mois" role="group" aria-label="Choisir le mois"></div>
+    <div class="seg jfiltre" id="jardin-filtre" role="group" aria-label="Filtrer les plantes"></div>
+    <div id="jardin-mois-vue"></div>
+    <h2 class="section-title jsect">Calendrier de l'année</h2>
+    <p class="hint">Touchez un nom pour ouvrir sa fiche. Faites défiler le tableau horizontalement sur téléphone.</p>
+    <div class="jlegend" aria-hidden="true"><span><i class="bar s"></i>Semer</span><span><i class="bar p"></i>Planter, diviser</span><span><i class="bar r"></i>Récolter</span></div>
+    <div class="jgrid-wrap" id="jardin-grille"></div>
+    <h2 class="section-title jsect">Récolter, sécher, conserver</h2>
+    <dl class="jconseils" id="jardin-conseils"></dl>
+  </section>
 </main>
 
 <div class="mobilebar" id="mobilebar" hidden>
@@ -106,6 +124,7 @@
 </dialog>
 
 <script src="data.js"></script>
+<script src="jardin.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -230,6 +230,22 @@ function renderResults() {
 }
 
 /* ---------- Fiche détaillée ---------- */
+function jardinFiche(p) {
+  const c = J && J.plantes[p.id];
+  if (!c) return `<h3>Au jardin</h3><p class="hint">Ne se cultive pas facilement sous le climat de Pau : à acheter en herboristerie ou en pharmacie.</p>`;
+  const months = (arr) => arr.length ? arr.map(n => J.mois[n - 1]).join(", ") : "—";
+  return `<h3>Au jardin (climat de Pau)</h3>
+    <div class="ci-list" style="margin-bottom:.6rem"><span class="tag">${esc(J.modes[c.mode])}</span><span class="tag">${esc(J.diffs[c.diff])}</span></div>
+    ${moisStrip(c)}
+    <table class="poso-table"><tbody>
+      <tr><th scope="row">Emplacement</th><td>${esc(c.lieu)}</td></tr>
+      ${c.semer.length ? `<tr><th scope="row">Semer</th><td>${esc(months(c.semer))}</td></tr>` : ""}
+      ${c.planter.length ? `<tr><th scope="row">Planter</th><td>${esc(months(c.planter))}</td></tr>` : ""}
+      <tr><th scope="row">Récolter</th><td>${esc(months(c.recolter))}<span class="moment">${esc(c.partie)}</span></td></tr>
+      <tr><th scope="row">Conseil</th><td>${esc(c.conseil)}</td></tr>
+    </tbody></table>`;
+}
+
 function openFiche(id) {
   const p = plantById[id]; if (!p) return;
   const st = statusOf(p);
@@ -253,6 +269,7 @@ function openFiche(id) {
     <h3>Précautions et interactions</h3><p>${esc(p.precautions)}</p>
     ${ciAll ? `<h3>Contre-indications</h3><div class="ci-list">${ciAll}</div>` : ""}
     ${prAll ? `<h3>Avis d'un professionnel nécessaire si</h3><div class="ci-list">${prAll}</div>` : ""}
+    ${jardinFiche(p)}
     <h3>Indications</h3><div class="ci-list">${indications}</div>
   </div>`;
   const d = $("#sheet"); d.showModal(); d.scrollTop = 0; $(".sheet-inner", d).scrollTop = 0;
@@ -271,6 +288,69 @@ function renderHerbier() {
   $("#herbier-count").textContent = `${list.length} sur ${H.plants.length} plantes, champignons, algues et substances naturelles`;
   $("#herb-list").innerHTML = list.length ? list.map(p => labelCard({ p, ...statusOf(p) }, "herbier")).join("")
     : `<p class="hint">Aucune plante ne correspond à cette recherche.</p>`;
+}
+
+/* ---------- Jardin (calendrier de culture, climat de Pau) ---------- */
+const J = window.HERBO_JARDIN;
+const jardinState = { mois: new Date().getMonth() + 1, filtre: "" };
+const J_FILTRES = [["", "Toutes"], ["facile", "Faciles"], ["cueillette", "Sauvages"], ["pot", "En pot"]];
+const J_ACTIONS = [
+  ["semer", "À semer", "s", (c) => c.lieu],
+  ["planter", "À planter ou diviser", "p", (c) => c.lieu],
+  ["recolter", "À récolter", "r", (c) => c.partie]
+];
+
+function jardinListe() {
+  if (!J) return [];
+  return Object.entries(J.plantes).map(([id, c]) => ({ id, c, p: plantById[id] }))
+    .filter(x => x.p)
+    .filter(x => !jardinState.filtre
+      || (jardinState.filtre === "facile" && x.c.diff === 1)
+      || (jardinState.filtre === "cueillette" && x.c.mode === "cueillette")
+      || (jardinState.filtre === "pot" && (x.c.mode === "pot" || x.c.mode === "kit")))
+    .sort((a, b) => a.p.nom.localeCompare(b.p.nom, "fr"));
+}
+
+function moisStrip(c) {
+  return `<div class="mstrip" aria-hidden="true">${J.moisCourts.map((m, i) => {
+    const n = i + 1, bars = [c.semer.includes(n) ? '<i class="bar s"></i>' : "", c.planter.includes(n) ? '<i class="bar p"></i>' : "", c.recolter.includes(n) ? '<i class="bar r"></i>' : ""].join("");
+    return `<span class="mcell${n === jardinState.mois ? " now" : ""}"><b>${m.charAt(0)}</b>${bars}</span>`;
+  }).join("")}</div>`;
+}
+
+function renderJardin() {
+  if (!J) return;
+  const cur = jardinState.mois, liste = jardinListe();
+  $("#jardin-climat").textContent = J.climat;
+  $("#jardin-mois").innerHTML = J.moisCourts.map((m, i) =>
+    `<button type="button" class="month" data-jmonth="${i + 1}" aria-pressed="${i + 1 === cur}" aria-label="${J.mois[i]}">${m}</button>`).join("");
+  $("#jardin-filtre").innerHTML = J_FILTRES.map(([v, l]) =>
+    `<button type="button" data-jfiltre="${v}" aria-pressed="${jardinState.filtre === v}">${l}</button>`).join("");
+
+  // vue du mois
+  const cols = J_ACTIONS.map(([key, titre, cls, hint]) => {
+    const items = liste.filter(x => x.c[key].includes(cur));
+    return `<section class="jcol"><h3><i class="bar ${cls}"></i>${titre} <span class="jcount">${items.length}</span></h3>
+      ${items.length ? `<ul>${items.map(x => `<li><button type="button" class="jitem" data-fiche="${x.id}">
+          <span class="jname">${esc(x.p.nom)}</span><span class="jhint">${esc(hint(x.c))}</span></button></li>`).join("")}</ul>`
+        : `<p class="hint">Rien à ${key === "recolter" ? "récolter" : key === "semer" ? "semer" : "planter"} en ${J.mois[cur - 1]}.</p>`}
+    </section>`;
+  }).join("");
+  $("#jardin-mois-vue").innerHTML = `<h2 class="section-title jsect">En ${J.mois[cur - 1]}</h2><div class="jcols">${cols}</div>`;
+
+  // grille annuelle
+  const head = `<tr><th scope="col" class="jplant">Plante</th>${J.moisCourts.map((m, i) => `<th scope="col" class="${i + 1 === cur ? "now" : ""}">${m}</th>`).join("")}</tr>`;
+  const rows = liste.map(x => `<tr><th scope="row" class="jplant"><button type="button" class="link" data-fiche="${x.id}">${esc(x.p.nom)}</button>${x.c.diff === 1 ? "" : `<span class="jdiff">${x.c.diff === 2 ? "•" : "••"}</span>`}</th>${
+    J.moisCourts.map((m, i) => {
+      const n = i + 1, acts = [];
+      if (x.c.semer.includes(n)) acts.push(["s", "semer"]);
+      if (x.c.planter.includes(n)) acts.push(["p", "planter"]);
+      if (x.c.recolter.includes(n)) acts.push(["r", "récolter"]);
+      return `<td class="${n === cur ? "now" : ""}"${acts.length ? ` title="${J.mois[i]} : ${acts.map(a => a[1]).join(", ")}"` : ""}>${acts.map(a => `<i class="bar ${a[0]}"></i>`).join("")}${acts.length ? `<span class="sr">${J.mois[i]} : ${acts.map(a => a[1]).join(", ")}</span>` : ""}</td>`;
+    }).join("")}</tr>`).join("");
+  $("#jardin-grille").innerHTML = `<table class="jgrid"><caption class="sr">Calendrier annuel de culture</caption><thead>${head}</thead><tbody>${rows}</tbody></table>
+    <p class="hint">• demande un peu de soin, •• exigeant. Sans marque : facile.</p>`;
+  $("#jardin-conseils").innerHTML = J.conseils.map(c => `<dt>${esc(c.titre)}</dt><dd>${esc(c.texte)}</dd>`).join("");
 }
 
 /* ---------- Mobile ---------- */
@@ -315,6 +395,8 @@ document.addEventListener("click", (e) => {
   if (t.hasAttribute("data-close")) return t.closest("dialog").close();
   if (t.dataset.view) return showView(t.dataset.view);
   if (t.dataset.type !== undefined && t.closest("#herb-type")) { herbState.type = t.dataset.type; return renderHerbier(); }
+  if (t.dataset.jmonth) { jardinState.mois = +t.dataset.jmonth; renderJardin(); const b = $(`[data-jmonth="${jardinState.mois}"]`); if (b) b.focus({ preventScroll: true }); return; }
+  if (t.dataset.jfiltre !== undefined && t.closest("#jardin-filtre")) { jardinState.filtre = t.dataset.jfiltre; return renderJardin(); }
   if (t.id === "btn-reset") {
     state.selected.clear(); state.flags.clear(); state.forme = "";
     $("#sym-search").value = ""; document.querySelector('input[name="forme"][value=""]').checked = true;
@@ -336,7 +418,13 @@ function showView(v) {
   document.querySelectorAll(".tab").forEach(b => b.dataset.view === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   $("#view-consult").hidden = v !== "consult";
   $("#view-herbier").hidden = v !== "herbier";
+  $("#view-jardin").hidden = v !== "jardin";
   if (v === "herbier") renderHerbier();
+  if (v === "jardin") {
+    renderJardin();
+    const sel = $('.month[aria-pressed="true"]');
+    if (sel) sel.parentElement.scrollLeft = sel.offsetLeft - sel.parentElement.clientWidth / 2 + sel.clientWidth / 2;
+  }
   updateMobileBar(); window.scrollTo({ top: 0 });
 }
 
@@ -345,7 +433,7 @@ function showView(v) {
 window.herboBack = function () {
   const d = document.querySelector("dialog[open]");
   if (d) { d.close(); return true; }
-  if (!$("#view-herbier").hidden) { showView("consult"); return true; }
+  if ($("#view-consult").hidden) { showView("consult"); return true; }
   return false;
 };
 

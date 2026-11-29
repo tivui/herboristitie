@@ -45,6 +45,7 @@
 :root[data-theme="light"] { color-scheme: light; }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--paper); color: var(--ink);
@@ -254,6 +255,54 @@ main { flex: 1; width: 100%; max-width: 1360px; margin: 0 auto; padding: clamp(1
 .qr-box img { width: 220px; height: 220px; image-rendering: pixelated; background: #fff; padding: 8px; border-radius: var(--r-sm); }
 .qr-url { font-weight: 700; font-size: var(--step-1); word-break: break-all; text-align: center; }
 
+
+/* ---------- Jardin ---------- */
+.jardin-head { display: grid; gap: .5rem; max-width: 760px; }
+.jardin-head .picker-title { margin: 0; }
+.months { display: flex; gap: .35rem; overflow-x: auto; padding: .75rem 0 .5rem; scrollbar-width: thin; }
+.month { flex: none; border: 1px solid var(--lichen); background: var(--sheet); border-radius: 99px; padding: .4rem .8rem; cursor: pointer; font-size: var(--step--1); font-weight: 700; color: var(--ink-2); }
+.month[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.jfiltre { margin: .25rem 0 .5rem; }
+.jsect { margin-top: 1.75rem; }
+.jcols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: .75rem; }
+.jcol { background: var(--sheet); border: 1px solid var(--lichen); border-radius: var(--r-md); padding: .9rem 1rem; }
+.jcol h3 { font-size: var(--step-1); display: flex; align-items: center; gap: .5rem; margin-bottom: .6rem; }
+.jcol h3 .bar { width: 1.1rem; height: .5rem; margin: 0; }
+.jcount { font-family: var(--sans); font-size: var(--step--1); color: var(--ink-2); font-weight: 400; }
+.jcol ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .1rem; }
+.jitem { width: 100%; text-align: left; background: none; border: 0; border-top: 1px dashed var(--lichen); padding: .5rem 0; cursor: pointer; display: grid; gap: .1rem; }
+.jcol li:first-child .jitem { border-top: 0; }
+.jitem:hover .jname { text-decoration: underline; text-underline-offset: 3px; }
+.jname { font-family: var(--serif); font-weight: 600; font-size: var(--step-0); }
+.jhint { font-size: .8rem; color: var(--ink-2); }
+.bar { display: block; height: 5px; border-radius: 3px; margin: 2px 0; }
+.bar.s { background: var(--leaf); }
+.bar.p { background: var(--ink-2); }
+.bar.r { background: var(--saffron); }
+.jlegend { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font-size: var(--step--1); margin: .25rem 0 .75rem; }
+.jlegend span { display: inline-flex; align-items: center; gap: .4rem; }
+.jlegend .bar { width: 1.4rem; height: 6px; margin: 0; }
+.jgrid-wrap { overflow-x: auto; border: 1px solid var(--lichen); border-radius: var(--r-md); background: var(--sheet); }
+.jgrid { border-collapse: collapse; width: 100%; min-width: 720px; font-size: var(--step--1); }
+.jgrid th, .jgrid td { border-bottom: 1px solid var(--lichen); padding: .35rem .3rem; text-align: center; vertical-align: middle; }
+.jgrid thead th { font-weight: 700; color: var(--ink-2); position: sticky; top: 0; background: var(--sheet); }
+.jgrid td { width: 6.5%; }
+.jgrid .now { background: var(--leaf-soft); }
+.jgrid thead th.now { color: var(--ink); }
+.jplant { text-align: left !important; position: sticky; left: 0; background: var(--sheet); z-index: 1; min-width: 9.5rem; white-space: nowrap; }
+.jplant .link { font-family: var(--serif); font-weight: 600; text-decoration: none; color: var(--ink); padding: 0; font-size: var(--step--1); }
+.jdiff { color: var(--saffron); margin-left: .3rem; font-weight: 700; }
+.jgrid-wrap + .hint { margin-top: .5rem; }
+.jconseils { display: grid; grid-template-columns: max-content 1fr; gap: .6rem 1.25rem; max-width: 900px; margin: .75rem 0 0; }
+.jconseils dt { font-family: var(--serif); font-weight: 600; }
+.jconseils dd { margin: 0; color: var(--ink); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.mstrip { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; margin: .25rem 0 .75rem; }
+.mcell { display: grid; align-content: start; gap: 2px; text-align: center; font-size: .7rem; color: var(--ink-2); padding: 2px; border-radius: 3px; min-height: 2.2rem; }
+.mcell b { font-weight: 700; }
+.mcell.now { background: var(--leaf-soft); color: var(--ink); }
+.mcell .bar { margin: 0; }
+
 /* ---------- Pied ---------- */
 .foot { border-top: 1px solid var(--lichen); padding: 1.25rem clamp(1rem, 3vw, 2.5rem) 6rem; font-size: var(--step--1); color: var(--ink-2); }
 .foot p { max-width: 90ch; margin: 0 auto; }
@@ -270,6 +319,14 @@ main { flex: 1; width: 100%; max-width: 1360px; margin: 0 auto; padding: clamp(1
   .picker { position: static; max-height: none; overflow: visible; padding-right: 0; }
   .prep-row { grid-template-columns: 1fr; }
   .labels { grid-template-columns: 1fr; }
+  .jcols { grid-template-columns: 1fr; }
+  .jgrid { min-width: 540px; font-size: .78rem; }
+  .jgrid th, .jgrid td { padding: .3rem .15rem; }
+  .jplant { min-width: 6.8rem; max-width: 6.8rem; white-space: normal; line-height: 1.2; }
+  .jplant .link { font-size: .8rem; }
+  .jconseils { grid-template-columns: 1fr; gap: .2rem; }
+  .jconseils dd { margin-bottom: .6rem; }
+  .tab { padding: .5rem .6rem; }
   .sheet { width: 100vw; max-width: 100vw; max-height: 100dvh; height: 100dvh; border-radius: 0; margin: 0; }
   .sheet.small { height: auto; max-height: 90vh; border-radius: var(--r-md) var(--r-md) 0 0; margin: auto 0 0; }
   .mobilebar:not([hidden]) {
@@ -288,7 +345,7 @@ main { flex: 1; width: 100%; max-width: 1360px; margin: 0 auto; padding: clamp(1
 
 /* ---------- Impression ---------- */
 @media print {
-  .top, .picker, .foot p ~ *, .mobilebar, .prep-actions, .label-actions, .excluded, .selected .chip::after, .skip { display: none !important; }
+  .top, .picker, .months, .jfiltre, .foot p ~ *, .mobilebar, .prep-actions, .label-actions, .excluded, .selected .chip::after, .skip { display: none !important; }
   body { background: #fff; color: #000; }
   .consult { display: block; }
   .prep, .label { box-shadow: none; break-inside: avoid; }

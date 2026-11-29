@@ -1,7 +1,7 @@
 /* Herboristitie — service worker : garde une copie locale des fichiers de l'application
    pour qu'elle fonctionne hors ligne (web-app ajoutée à l'écran d'accueil).
    Il ne stocke que les fichiers de l'app, jamais les consultations. */
-const VERSION = "herboristitie-1.5.0";
+const VERSION = "herboristitie-1.6.0";
 const FILES = [
   "./",
   "index.html",
@@ -9,6 +9,7 @@ const FILES = [
   "app.js",
   "theme.js",
   "data.js",
+  "jardin.js",
   "manifest.webmanifest",
   "icon.svg",
   "icon-180.png",
